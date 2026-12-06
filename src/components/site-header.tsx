@@ -6,43 +6,39 @@ import { DATA } from "@/data/resume";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/blog", label: "Writing" },
-];
-
 export function SiteHeader() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isWriting = pathname === "/blog" || pathname.startsWith("/blog/");
 
   return (
-    <header className="flex items-center justify-between gap-6 py-7">
+    <header className="site-header flex items-center justify-between gap-4 py-5 sm:py-6">
       <Link
         href="/"
-        className="text-sm font-medium tracking-tight transition-colors hover:text-muted-foreground"
+        prefetch={isHome ? false : undefined}
+        aria-current={isHome ? "page" : undefined}
+        className="site-wordmark font-medium tracking-tight transition-colors hover:text-accent"
       >
         {DATA.name}
       </Link>
 
-      <nav aria-label="Main" className="flex items-center gap-5 text-sm">
-        {links.map((link) => {
-          const active =
-            link.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(link.href);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "transition-colors hover:text-foreground",
-                active ? "text-foreground" : "text-muted-foreground"
-              )}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
+      <nav aria-label="Main" className="flex items-center gap-2.5 text-sm sm:gap-6">
+        <Link href="/#experience" prefetch={false} className="text-muted-foreground transition-colors hover:text-foreground">
+          Experience
+        </Link>
+        <Link href="/#work" prefetch={false} className="text-muted-foreground transition-colors hover:text-foreground">
+          Work
+        </Link>
+        <Link
+          href="/blog"
+          aria-current={isWriting ? "page" : undefined}
+          className={cn(
+            "transition-colors hover:text-foreground",
+            isWriting ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          Writing
+        </Link>
         <ThemeToggle />
       </nav>
     </header>

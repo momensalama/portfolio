@@ -4,8 +4,11 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DATA } from "@/data/resume";
+import { HOME_TITLE } from "@/lib/site-metadata";
 import { cn } from "@/lib/utils";
 import "./globals.css";
+import "./portfolio.css";
+import "./writing.css";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -17,11 +20,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
+  preload: false,
 });
 
 const newsreader = Newsreader({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: "normal",
   variable: "--font-newsreader",
   display: "swap",
 });
@@ -29,22 +33,10 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
   title: {
-    default: `${DATA.name} — ${DATA.role}`,
-    template: `%s — ${DATA.name}`,
+    default: HOME_TITLE,
+    template: `%s | ${DATA.name}`,
   },
   description: DATA.description,
-  openGraph: {
-    title: `${DATA.name} — ${DATA.role}`,
-    description: DATA.description,
-    url: DATA.url,
-    siteName: DATA.name,
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    title: `${DATA.name} — ${DATA.role}`,
-    card: "summary_large_image",
-  },
   robots: {
     index: true,
     follow: true,
@@ -62,7 +54,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         className={cn(
           "font-sans",
@@ -83,9 +75,9 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <div className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-6">
+          <div className="site-shell mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-6">
             <SiteHeader />
-            <main id="content" className="flex-1">
+            <main id="content" tabIndex={-1} className="flex-1">
               {children}
             </main>
             <SiteFooter />

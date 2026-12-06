@@ -1,5 +1,7 @@
 import { allPosts } from "content-collections";
 import { formatDate } from "@/lib/utils";
+import { postSlug } from "@/lib/posts";
+import { notFound } from "next/navigation";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage } from "@/lib/og";
 
 export const runtime = "edge";
@@ -14,11 +16,13 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = allPosts.find((p) => p._meta.path.replace(/\.mdx$/, "") === slug);
+  const post = allPosts.find((p) => postSlug(p) === slug);
+  if (!post) notFound();
 
   return renderOgImage({
-    title: post?.title ?? "Writing",
-    description: post?.summary,
-    meta: post ? formatDate(post.publishedAt) : undefined,
+    title: post.title,
+    description: post.summary,
+    label: "Writing",
+    meta: formatDate(post.publishedAt),
   });
 }

@@ -6,18 +6,11 @@ import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
 import { mdxComponents } from "@/mdx-components";
 import Link from "next/link";
-
-function getSortedPosts() {
-  return [...allPosts].sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
-}
-
-const getSlug = (post: { _meta: { path: string } }) =>
-  post._meta.path.replace(/\.mdx$/, "");
+import { getSortedPosts, postSlug } from "@/lib/posts";
+import { SOCIAL_IMAGE_SIZE, createPageMetadata } from "@/lib/site-metadata";
 
 export async function generateStaticParams() {
-  return allPosts.map((post) => ({ slug: getSlug(post) }));
+  return allPosts.map((post) => ({ slug: postSlug(post) }));
 }
 
 export async function generateMetadata({
@@ -26,30 +19,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata | undefined> {
   const { slug } = await params;
-  const post = allPosts.find((p) => getSlug(p) === slug);
+  const post = allPosts.find((p) => postSlug(p) === slug);
 
   if (!post) return undefined;
 
-  const { title, publishedAt: publishedTime, summary: description, image } = post;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      publishedTime,
-      url: `${DATA.url}/blog/${slug}`,
-      ...(image && { images: [{ url: `${DATA.url}${image}` }] }),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(image && { images: [`${DATA.url}${image}`] }),
-    },
-  };
+  const path = `/blog/${slug}`;
+  return createPageMetadata({
+    title: post.title,
+    description: post.summary,
+    path,
+    image: post.image
+      ? { url: post.image, alt: post.title }
+      : { url: `${path}/opengraph-image`, alt: post.title, ...SOCIAL_IMAGE_SIZE },
+    article: { publishedTime: post.publishedAt, modifiedTime: post.updatedAt },
+  });
 }
 
 export default async function BlogPost({
@@ -59,7 +42,7 @@ export default async function BlogPost({
 }) {
   const { slug } = await params;
   const sortedPosts = getSortedPosts();
-  const currentIndex = sortedPosts.findIndex((p) => getSlug(p) === slug);
+  const currentIndex = sortedPosts.findIndex((p) => postSlug(p) === slug);
   const post = sortedPosts[currentIndex];
 
   if (!post) {
@@ -77,40 +60,35 @@ export default async function BlogPost({
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
     description: post.summary,
-    image: post.image
-      ? `${DATA.url}${post.image}`
-      : `${DATA.url}/blog/${slug}/opengraph-image`,
-    url: `${DATA.url}/blog/${slug}`,
-    author: { "@type": "Person", name: DATA.name },
+    image: new URL(post.image ?? `/blog/${slug}/opengraph-image`, DATA.url).href,
+    url: new URL(`/blog/${slug}`, DATA.url).href,
+    author: {
+      "@type": "Person",
+      "@id": new URL("/#momen", DATA.url).href,
+      name: DATA.name,
+      url: DATA.url,
+    },
   }).replace(/</g, "\\u003c");
 
   return (
-    <article className="pt-4">
+    <article className="writing-article">
       <script
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
 
-      <header className="flex flex-col gap-3 pb-10">
-        <Link
-          href="/blog"
-          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← Writing
-        </Link>
-        <h1 className="font-serif text-3xl leading-tight tracking-tight">
-          {post.title}
-        </h1>
-        <time
-          dateTime={post.publishedAt}
-          className="text-sm text-muted-foreground"
-        >
-          {formatDate(post.publishedAt)}
-        </time>
+      <header className="article-heading">
+        <Link href="/blog" className="link article-back">All writing</Link>
+        <h1>{post.title}</h1>
+        <p>{post.summary}</p>
+        <p className="article-byline">
+          <Link href="/">{DATA.name}</Link>
+          <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+        </p>
       </header>
 
-      <div className="prose max-w-none border-t pt-10">
+      <div className="prose max-w-none border-t pt-8">
         <MDXContent code={post.mdx} components={mdxComponents} />
       </div>
 
@@ -120,7 +98,7 @@ export default async function BlogPost({
           className="mt-14 flex flex-col gap-6 border-t pt-8 text-sm sm:flex-row sm:justify-between"
         >
           {newerPost && (
-            <Link href={`/blog/${getSlug(newerPost)}`} className="group max-w-[20rem]">
+            <Link href={`/blog/${postSlug(newerPost)}`} className="group max-w-[20rem]">
               <span className="block text-muted-foreground">← Newer</span>
               <span className="transition-colors group-hover:text-accent">
                 {newerPost.title}
@@ -129,7 +107,7 @@ export default async function BlogPost({
           )}
           {olderPost && (
             <Link
-              href={`/blog/${getSlug(olderPost)}`}
+              href={`/blog/${postSlug(olderPost)}`}
               className="group max-w-[20rem] sm:ml-auto sm:text-right"
             >
               <span className="block text-muted-foreground">Older →</span>

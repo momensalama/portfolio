@@ -1,217 +1,191 @@
 import Image from "next/image";
+import { ArrowUpRight, Download, FileText } from "lucide-react";
 import { DATA } from "@/data/resume";
+import { SOCIAL_IMAGE_SIZE, createPageMetadata, HOME_TITLE } from "@/lib/site-metadata";
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="border-t py-12">
-      <h2 className="mb-8 text-sm font-medium text-muted-foreground">{title}</h2>
-      {children}
-    </section>
-  );
-}
+export const metadata = createPageMetadata({
+  title: { absolute: HOME_TITLE },
+  description: DATA.description,
+  path: "/",
+  image: { url: "/opengraph-image", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
+});
+
+const profile = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  mainEntity: {
+    "@type": "Person",
+    "@id": new URL("/#momen", DATA.url).href,
+    name: DATA.name,
+    jobTitle: DATA.role,
+    description: DATA.description,
+    url: DATA.url,
+    image: new URL(DATA.avatarUrl, DATA.url).href,
+    sameAs: DATA.contact.social.map((profile) => profile.url),
+  },
+};
 
 export default function Home() {
   return (
-    <>
-      <section className="enter flex flex-col gap-6 pb-14 pt-4">
-        <Image
-          src={DATA.avatarUrl}
-          alt={DATA.name}
-          width={64}
-          height={64}
-          priority
-          className="size-16 rounded-full object-cover"
-        />
-
-        <div className="flex flex-col gap-1">
-          <h1 className="font-serif text-3xl leading-tight tracking-tight">
-            {DATA.name}
-          </h1>
-          <p className="text-muted-foreground">
-            {DATA.role} ·{" "}
+    <div className="portfolio-home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
+      />
+      <section className="portfolio-hero" aria-labelledby="intro-title">
+        <div className="hero-copy enter">
+          <h1 id="intro-title">{DATA.name}</h1>
+          <p className="hero-role">
+            {DATA.role} based in{" "}
+            <a href={DATA.locationLink}>{DATA.location}</a>
+          </p>
+          <p className="hero-summary">{DATA.summary}</p>
+          <div className="hero-actions">
             <a
-              href={DATA.locationLink}
+              href={DATA.cvUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="link"
+              className="hero-action"
+              aria-label="View CV (PDF, opens in a new tab)"
             >
-              {DATA.location}
+              <FileText aria-hidden size={17} />
+              View CV
             </a>
-          </p>
+            <a href={DATA.cvUrl} download className="hero-download">
+              <Download aria-hidden size={17} />
+              Download PDF
+            </a>
+          </div>
         </div>
 
-        <p className="max-w-prose">{DATA.summary}</p>
-
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <a href={`mailto:${DATA.contact.email}`} className="link">
-            {DATA.contact.email}
-          </a>
-          {DATA.contact.social.map((social) => (
-            <a
-              key={social.name}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link text-muted-foreground hover:text-foreground"
-            >
-              {social.name}
-            </a>
-          ))}
-        </div>
-
-        {DATA.available && (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-            Available for new work
-          </p>
-        )}
+        <figure className="hero-portrait">
+          <Image
+            src={DATA.avatarUrl}
+            alt="Momen Salama smiling"
+            width={1142}
+            height={1280}
+            sizes="(max-width: 42rem) min(80vw, 28rem), (max-width: 77rem) min(calc(36vw - 1.75rem), 25.75rem), 25.75rem"
+            fetchPriority="high"
+            loading="eager"
+          />
+        </figure>
       </section>
 
-      <Section title="Experience">
-        <ol className="flex flex-col gap-10">
+      <section
+        className="portfolio-section"
+        id="experience"
+        aria-labelledby="experience-title"
+      >
+        <h2 id="experience-title" className="section-heading">Experience</h2>
+
+        <ol className="experience-list">
           {DATA.work.map((job) => (
-            <li key={job.company}>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 className="font-medium">
-                  <a
-                    href={job.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link"
-                  >
-                    {job.company}
-                  </a>
+            <li key={job.company} className="experience-entry">
+              <div>
+                <h3>
+                  <a href={job.href} className="link">{job.company}</a>
                 </h3>
-                <p className="text-sm tabular-nums text-muted-foreground">
-                  {job.start} – {job.end}
+                <p className="entry-role">{job.title}</p>
+                <p className="entry-meta">
+                  {job.start} to {job.end}<br />
+                  {job.location}
                 </p>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {job.title} · {job.location}
-              </p>
-              <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-4 text-sm text-muted-foreground marker:text-border">
-                {job.highlights.map((highlight) => (
-                  <li key={highlight} className="pl-1">
-                    {highlight}
-                  </li>
+              <div>
+                {"feature" in job && (
+                  <div className="experience-feature">
+                    <h4>{job.feature.title}</h4>
+                    <p>{job.feature.description}</p>
+                  </div>
+                )}
+                <ul className="experience-highlights">
+                  {job.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="portfolio-section" id="work" aria-labelledby="work-title">
+        <h2 id="work-title" className="section-heading">Selected work</h2>
+
+        <div className="work-grid">
+          {DATA.projects.map((project) => (
+            <article key={project.title} className="project-card">
+              <Image
+                className="project-preview"
+                src={project.image.src}
+                alt={project.image.alt}
+                width={1440}
+                height={900}
+                sizes="(max-width: 56rem) calc(100vw - 2rem), (max-width: 77rem) 30vw, 360px"
+                loading="lazy"
+              />
+              <h3 className="project-title">{project.title}</h3>
+              <p className="portfolio-description">{project.description}</p>
+              <ul
+                className="project-stack"
+                role="list"
+                aria-label={`Technologies used in ${project.title}`}
+              >
+                {project.technologies.map((technology) => (
+                  <li key={technology}>{technology}</li>
                 ))}
               </ul>
-            </li>
+              <footer className="project-links">
+                <a href={project.href} className="link">
+                  Live demo<span className="sr-only"> for {project.title}</span>
+                  <ArrowUpRight aria-hidden size={15} />
+                </a>
+                <a href={project.source} className="link">
+                  Source code<span className="sr-only"> for {project.title}</span>
+                </a>
+              </footer>
+            </article>
           ))}
-        </ol>
-      </Section>
+        </div>
+      </section>
 
-      <Section title="Selected projects">
-        <ol className="flex flex-col gap-10">
-          {DATA.projects.map((project) => (
-            <li key={project.title} className="flex flex-col gap-2">
-              {project.image && (
-                <Image
-                  src={project.image}
-                  alt={`${project.title} screenshot`}
-                  width={1440}
-                  height={900}
-                  className="mb-2 w-full rounded-lg border object-cover"
-                />
-              )}
-              <h3 className="font-medium">
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link"
-                >
-                  {project.title}
-                </a>
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {project.description}
+      <div className="portfolio-section profile-details">
+        <section aria-labelledby="education-title">
+          <h2 id="education-title" className="section-heading">Education</h2>
+          {DATA.education.map((school) => (
+            <div key={school.school}>
+              <a href={school.href} className="link">{school.school}</a>
+              <p className="portfolio-description">
+                {school.degree}, {school.start} to {school.end}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {project.technologies.join(" · ")}
-              </p>
-              <div className="mt-1 flex items-center gap-5 text-sm">
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link"
-                >
-                  Visit site
-                </a>
-                <a
-                  href={project.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link text-muted-foreground hover:text-foreground"
-                >
-                  Source
-                </a>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section title="Skills">
-        <dl className="flex flex-col gap-4">
-          {DATA.skills.map((skill) => (
-            <div key={skill.group} className="flex flex-col sm:flex-row sm:gap-6">
-              <dt className="text-sm text-muted-foreground sm:w-28 sm:shrink-0">
-                {skill.group}
-              </dt>
-              <dd className="text-sm">{skill.items.join(", ")}</dd>
             </div>
           ))}
-        </dl>
-      </Section>
+        </section>
 
-      <Section title="Education">
-        <ul className="flex flex-col gap-6">
-          {DATA.education.map((school) => (
-            <li
-              key={school.school}
-              className="flex flex-wrap items-baseline justify-between gap-x-4"
-            >
-              <div>
-                <h3 className="font-medium">
-                  <a
-                    href={school.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link"
-                  >
-                    {school.school}
-                  </a>
-                </h3>
-                <p className="text-sm text-muted-foreground">{school.degree}</p>
+        <section aria-labelledby="skills-title">
+          <h2 id="skills-title" className="section-heading">Skills and tools</h2>
+          <dl className="skills-list">
+            {DATA.skills.map((skill) => (
+              <div key={skill.group}>
+                <dt>{skill.group}</dt>
+                <dd>{skill.items.join(", ")}</dd>
               </div>
-              <p className="text-sm tabular-nums text-muted-foreground">
-                {school.start} – {school.end}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+            ))}
+          </dl>
+        </section>
+      </div>
 
-      <Section title="Contact">
-        <p className="max-w-prose">
-          Email is the fastest way to reach me. I&apos;m open to frontend roles
-          and selective freelance work.
-        </p>
-        <a
-          href={`mailto:${DATA.contact.email}`}
-          className="mt-5 inline-block rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
-        >
+      <section className="portfolio-contact" id="contact" aria-labelledby="contact-title">
+        <div>
+          <h2 id="contact-title">Let’s talk.</h2>
+          {DATA.available && (
+            <p>I’m open to frontend roles and select freelance projects.</p>
+          )}
+        </div>
+        <a href={`mailto:${DATA.contact.email}`} className="link">
           {DATA.contact.email}
         </a>
-      </Section>
-    </>
+      </section>
+    </div>
   );
 }

@@ -22,22 +22,34 @@
 }
 
 :root {
-  --background: #fdfcfa;
-  --foreground: #1a1917;
-  --muted: #f3f1ed;
-  --muted-foreground: #6b685f;
-  --border: #e5e1d8;
-  --accent: #a8492a;
+  --background: #f6f4eb;
+  --foreground: #24302a;
+  --muted: #eeece0;
+  --muted-foreground: #545c4e;
+  --border: #d1d1c0;
+  --accent: #37634d;
+  --hero-surface: #20352d;
+  --hero-ink: #f7f4e8;
+  --hero-muted: #d1d8c9;
+  --hero-action: #e3e8ac;
+  --hero-action-hover: #f1f3c9;
+  --hero-action-ink: #223129;
+  --contact-surface: #e3e8c9;
+  --contact-ink: #24302a;
+  --portfolio-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   color-scheme: light;
 }
 
 .dark {
-  --background: #12110f;
-  --foreground: #eae7e0;
-  --muted: #1c1b18;
-  --muted-foreground: #98948a;
-  --border: #2a2825;
-  --accent: #e08a63;
+  --background: #19221e;
+  --foreground: #f0eee3;
+  --muted: #222f29;
+  --muted-foreground: #b9c2b4;
+  --border: #46544a;
+  --accent: #b9d4ad;
+  --hero-surface: #273d32;
+  --contact-surface: #293e33;
+  --contact-ink: #f0eee3;
   color-scheme: dark;
 }
 
@@ -159,32 +171,24 @@
   }
 }
 
-/* Staggered entrance for direct children — intro block only */
-.enter > * {
-  animation: enter 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
-}
-.enter > *:nth-child(2) {
-  animation-delay: 60ms;
-}
-.enter > *:nth-child(3) {
-  animation-delay: 120ms;
-}
-.enter > *:nth-child(4) {
-  animation-delay: 180ms;
-}
-.enter > *:nth-child(5) {
-  animation-delay: 240ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   .enter > * {
-    animation: none;
+    animation: enter 0.55s var(--portfolio-ease) backwards;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .enter > *:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .enter > *:nth-child(3) {
+    animation-delay: 105ms;
+  }
+
+  .enter > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 }

@@ -1,25 +1,40 @@
 import { ImageResponse } from "next/og";
 import { DATA } from "@/data/resume";
+import { SOCIAL_IMAGE_SIZE } from "@/lib/site-metadata";
 
-export const OG_SIZE = { width: 1200, height: 630 };
+export const OG_SIZE = SOCIAL_IMAGE_SIZE;
 export const OG_CONTENT_TYPE = "image/png";
+
+async function loadAsset(url: URL) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not load social image asset: ${response.status}`);
+  return response.arrayBuffer();
+}
 
 async function loadFonts() {
   try {
     const [body, display] = await Promise.all([
-      fetch(
-        new URL("../../public/fonts/CabinetGrotesk-Medium.ttf", import.meta.url)
-      ).then((res) => res.arrayBuffer()),
-      fetch(
-        new URL("../../public/fonts/ClashDisplay-Semibold.ttf", import.meta.url)
-      ).then((res) => res.arrayBuffer()),
+      loadAsset(new URL("../../public/fonts/CabinetGrotesk-Medium.ttf", import.meta.url)),
+      loadAsset(new URL("../../public/fonts/ClashDisplay-Semibold.ttf", import.meta.url)),
     ]);
     return [
       { name: "Cabinet Grotesk", data: body, weight: 400 as const, style: "normal" as const },
       { name: "Clash Display", data: display, weight: 600 as const, style: "normal" as const },
     ];
   } catch (error) {
-    console.error("OG font loading failed:", error);
+    console.error("Social image font loading failed:", error);
+    return undefined;
+  }
+}
+
+async function loadPortrait() {
+  try {
+    const image = new Uint8Array(
+      await loadAsset(new URL("../../public/images/og-portrait.jpg", import.meta.url))
+    );
+    return `data:image/jpeg;base64,${btoa(String.fromCharCode(...image))}`;
+  } catch (error) {
+    console.error("Social image portrait loading failed:", error);
     return undefined;
   }
 }
@@ -27,13 +42,20 @@ async function loadFonts() {
 export async function renderOgImage({
   title,
   description,
-  meta,
+  label = DATA.name,
+  meta = DATA.location,
+  includePortrait = false,
 }: {
   title: string;
   description?: string;
+  label?: string;
   meta?: string;
+  includePortrait?: boolean;
 }) {
-  const fonts = await loadFonts();
+  const [fonts, portrait] = await Promise.all([
+    loadFonts(),
+    includePortrait ? loadPortrait() : undefined,
+  ]);
 
   return new ImageResponse(
     (
@@ -42,43 +64,69 @@ export async function renderOgImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          height: "100%",
           width: "100%",
-          padding: "80px",
-          backgroundColor: "#fdfcfa",
-          color: "#1a1917",
-          fontFamily: "Cabinet Grotesk",
+          height: "100%",
+          padding: "66px 74px",
+          backgroundColor: "#20352d",
+          color: "#f7f4e8",
+          fontFamily: fonts ? "Cabinet Grotesk" : undefined,
         }}
       >
-        <div style={{ display: "flex", fontSize: "26px", color: "#6b685f" }}>
-          {DATA.name} — {DATA.role}
+        <div style={{ display: "flex", color: "#e3e8ac", fontSize: 30 }}>
+          {label}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div
             style={{
               display: "flex",
-              fontFamily: "Clash Display",
-              fontSize: title.length > 48 ? "64px" : "80px",
-              lineHeight: 1.1,
-              letterSpacing: "-0.02em",
-              maxWidth: "960px",
+              flexDirection: "column",
+              maxWidth: portrait ? 662 : 1000,
             }}
           >
-            {title}
-          </div>
-          {description && (
             <div
               style={{
                 display: "flex",
-                marginTop: "28px",
-                fontSize: "28px",
-                lineHeight: 1.45,
-                color: "#6b685f",
-                maxWidth: "860px",
+                fontFamily: fonts ? "Clash Display" : undefined,
+                fontWeight: 600,
+                fontSize: title.length > 60 ? 58 : title.length > 30 ? 74 : 96,
+                lineHeight: 1.02,
+                letterSpacing: "-0.012em",
               }}
             >
-              {description}
+              {title}
+            </div>
+            {description && (
+              <div
+                style={{
+                  display: "flex",
+                  maxWidth: portrait ? 570 : 800,
+                  marginTop: 20,
+                  color: "#d1d8c9",
+                  fontSize: 31,
+                  lineHeight: 1.28,
+                }}
+              >
+                {description}
+              </div>
+            )}
+          </div>
+          {portrait && (
+            <div style={{ position: "relative", display: "flex", marginRight: 12 }}>
+              <div
+                style={{
+                  position: "absolute",
+                  display: "flex",
+                  left: 12,
+                  top: 12,
+                  width: 356,
+                  height: 356,
+                  border: "1px solid #e3e8ac",
+                }}
+              />
+              {/* ImageResponse renders the image bytes directly. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={portrait} alt="" width={356} height={356} />
             </div>
           )}
         </div>
@@ -86,18 +134,15 @@ export async function renderOgImage({
         <div
           style={{
             display: "flex",
-            alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid #e5e1d8",
-            paddingTop: "28px",
-            fontSize: "24px",
-            color: "#6b685f",
+            borderTop: "1px solid #6a7d6d",
+            paddingTop: 19,
+            color: "#d1d8c9",
+            fontSize: 23,
           }}
         >
-          <span>{meta ?? DATA.location}</span>
-          <span style={{ color: "#a8492a" }}>
-            {DATA.url.replace(/^https?:\/\//, "")}
-          </span>
+          <span>{meta}</span>
+          {!includePortrait && <span>{DATA.name}</span>}
         </div>
       </div>
     ),
