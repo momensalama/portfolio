@@ -50,7 +50,7 @@ export const DATA = {
   name: "Momen Salama",
   initials: "MS",
   role: "Frontend Engineer",
-  url: "https://momensalama.momensalama712.workers.dev",
+  url: "https://momensalama.pages.dev",
   location: "Cairo, Egypt",
   locationLink: "https://www.google.com/maps/place/Cairo,+Egypt",
   available: true,

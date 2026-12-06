@@ -1,11 +1,11 @@
 [[redirects]]
   from = "https://momen-salama.netlify.app/"
-  to = "https://momensalama.momensalama712.workers.dev/"
+  to = "https://momensalama.pages.dev/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://momen-salama.netlify.app/*"
-  to = "https://momensalama.momensalama712.workers.dev/:splat"
+  to = "https://momensalama.pages.dev/:splat"
   status = 301
   force = true
