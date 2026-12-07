@@ -9,16 +9,16 @@ type Project = {
 
 const projects: Project[] = [
   {
-    title: "AI Journal",
-    href: "https://fullstack-nextjs-journal-ai-app.vercel.app",
-    source: "https://github.com/momensalama/fullstack-nextjs-journal-ai-app",
+    title: "Daybook",
+    href: "https://daybook.momensalama712.workers.dev",
+    source: "https://github.com/momensalama/daybook",
     description:
-      "A journaling app with autosave, AI-powered sentiment analysis, and semantic search across past entries. I extended a course project with Groq for analysis and Gemini embeddings for search.",
+      "Extended Scott Moss’s Next.js journaling course project with background AI reflections, retry states, and cited answers from the signed-in user’s entries.",
     image: {
-      src: "/images/projects/ai-journal.webp",
-      alt: "Journal dashboard with a question field and summaries of past entries",
+      src: "/images/projects/daybook.webp",
+      alt: "Daybook landing page with a sample journal entry and AI reflection",
     },
-    technologies: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Groq", "Gemini"],
+    technologies: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Groq"],
   },
   {
     title: "Issue Tracker",
@@ -31,18 +31,6 @@ const projects: Project[] = [
       alt: "Mode issue tracker landing page",
     },
     technologies: ["Next.js", "TypeScript", "Drizzle", "PostgreSQL", "Vitest"],
-  },
-  {
-    title: "The Wild Oasis",
-    href: "https://fullstack-next-js-v14.vercel.app",
-    source: "https://github.com/momensalama/Next.js-full-stack-hotel-system",
-    description:
-      "A cabin booking demo with sign-in, availability checks, and reservation management. I adapted it from a course project and improved cabin image sizing and error handling.",
-    image: {
-      src: "/images/projects/wild-oasis.webp",
-      alt: "The Wild Oasis booking homepage with a cabin by the water",
-    },
-    technologies: ["Next.js", "TypeScript", "Supabase", "Auth.js", "Tailwind CSS"],
   },
 ];
 
@@ -84,7 +72,7 @@ export const DATA = {
     },
     { group: "APIs and data", items: ["REST APIs", "Node.js", "PostgreSQL"] },
     { group: "Testing", items: ["Vitest", "Playwright"] },
-    { group: "Developer tools", items: ["Git", "Docker", "GitHub Actions"] },
+    { group: "Developer tools", items: ["Git", "GitHub Actions"] },
   ],
 
   work: [
@@ -99,14 +87,15 @@ export const DATA = {
       feature: {
         title: "Real-time document editing",
         description:
-          "Developed co-editing for contracts and policies, including live cursors and comments. Used Yjs, Hocuspocus, and PostgreSQL to keep edits in sync and save changes.",
+          "Helped deliver collaborative editing for contracts and policies. Wrote automated tests for core workflows and coordinated stakeholder feedback.",
       },
       highlights: [
-        "Improved Arabic and English editing with offline recovery and right-to-left document exports.",
-        "Shipped a document review interface and built a REST API endpoint that supplies six dashboard charts with access-controlled data.",
+        "Shipped a tabular document review interface, integrated backend services, and tested the workflow end to end.",
+        "Built a REST endpoint and connected six dashboard charts to live data, with matter-level counts scoped to user access.",
+        "Improved draft recovery and fixed right-to-left document export issues.",
         "Standardized 28 action menus across Arabic and English interfaces.",
-        "Eliminated 99 instances of manual accessibility wiring.",
-        "Added Playwright coverage for contract uploads and integration tests for collaborative editing.",
+        "Standardized shared form fields and removed 99 instances of manual accessibility wiring.",
+        "Added Playwright end-to-end coverage for contract uploads.",
         "Reduced CI test runtime by 27.9% (19m 19s to 13m 56s) by reusing PGlite snapshots while preserving test isolation. The timings are from comparable runs.",
       ],
     },
