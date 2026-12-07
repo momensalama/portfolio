@@ -16,3 +16,7 @@ npm run dev
 ```
 
 Open [localhost:3000](http://localhost:3000).
+
+## Build for Cloudflare Pages
+
+Run `npm run build:pages` to generate the static site in `out/`. Preview that directory with `wrangler pages dev out`. The Pages project accepts this directory by Direct Upload.

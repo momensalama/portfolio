@@ -1,0 +1,6 @@
+/opengraph-image /opengraph-image.png 301
+/blog/opengraph-image /blog/opengraph-image.png 301
+/blog/page/1 /blog 301
+/blog/__empty /blog 301
+/blog/__empty/opengraph-image.png /blog/opengraph-image.png 301
+/blog/:slug/opengraph-image /blog/:slug/opengraph-image.png 301

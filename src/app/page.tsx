@@ -1,36 +1,27 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, Download, FileText } from "lucide-react";
 import { DATA } from "@/data/resume";
+import { getSortedPosts, postSlug } from "@/lib/posts";
 import { SOCIAL_IMAGE_SIZE, createPageMetadata, HOME_TITLE } from "@/lib/site-metadata";
+import { profileJsonLd } from "@/lib/site-structured-data";
+import { formatDate } from "@/lib/utils";
 
 export const metadata = createPageMetadata({
   title: { absolute: HOME_TITLE },
   description: DATA.description,
   path: "/",
-  image: { url: "/opengraph-image", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
+  image: { url: "/opengraph-image.png", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
 });
 
-const profile = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    "@id": new URL("/#momen", DATA.url).href,
-    name: DATA.name,
-    jobTitle: DATA.role,
-    description: DATA.description,
-    url: DATA.url,
-    image: new URL(DATA.avatarUrl, DATA.url).href,
-    sameAs: DATA.contact.social.map((profile) => profile.url),
-  },
-};
-
 export default function Home() {
+  const latestPosts = getSortedPosts().slice(0, 3);
+
   return (
     <div className="portfolio-home">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: profileJsonLd }}
       />
       <section className="portfolio-hero" aria-labelledby="intro-title">
         <div className="hero-copy enter">
@@ -40,6 +31,9 @@ export default function Home() {
             <a href={DATA.locationLink}>{DATA.location}</a>
           </p>
           <p className="hero-summary">{DATA.summary}</p>
+          {DATA.available && (
+            <p className="hero-availability">{DATA.availabilityLabel}</p>
+          )}
           <div className="hero-actions">
             <a
               href={DATA.cvUrl}
@@ -83,7 +77,9 @@ export default function Home() {
             <li key={job.company} className="experience-entry">
               <div>
                 <h3>
-                  <a href={job.href} className="link">{job.company}</a>
+                  {"href" in job ? (
+                    <a href={job.href} className="link">{job.company}</a>
+                  ) : job.company}
                 </h3>
                 <p className="entry-role">{job.title}</p>
                 <p className="entry-meta">
@@ -92,6 +88,9 @@ export default function Home() {
                 </p>
               </div>
               <div>
+                {"context" in job && (
+                  <p className="experience-context">{job.context}</p>
+                )}
                 {"feature" in job && (
                   <div className="experience-feature">
                     <h4>{job.feature.title}</h4>
@@ -110,7 +109,7 @@ export default function Home() {
       </section>
 
       <section className="portfolio-section" id="work" aria-labelledby="work-title">
-        <h2 id="work-title" className="section-heading">Selected work</h2>
+        <h2 id="work-title" className="section-heading">Selected projects</h2>
 
         <div className="work-grid">
           {DATA.projects.map((project) => (
@@ -149,6 +148,29 @@ export default function Home() {
         </div>
       </section>
 
+      {latestPosts.length > 0 && (
+        <section className="portfolio-section" id="latest-writing">
+          <h2 className="section-heading">Latest writing</h2>
+          <ol className="latest-writing-list" role="list">
+            {latestPosts.map((post) => {
+              const slug = postSlug(post);
+
+              return (
+                <li key={slug}>
+                  <h3>
+                    <Link href={`/blog/${slug}`} className="link">
+                      {post.title}
+                    </Link>
+                  </h3>
+                  <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                </li>
+              );
+            })}
+          </ol>
+          <Link href="/blog" className="link latest-writing-more">All writing</Link>
+        </section>
+      )}
+
       <div className="portfolio-section profile-details">
         <section aria-labelledby="education-title">
           <h2 id="education-title" className="section-heading">Education</h2>
@@ -179,7 +201,7 @@ export default function Home() {
         <div>
           <h2 id="contact-title">Let’s talk.</h2>
           {DATA.available && (
-            <p>I’m open to frontend roles and select freelance projects.</p>
+            <p>{DATA.availabilityDescription}</p>
           )}
         </div>
         <a href={`mailto:${DATA.contact.email}`} className="link">

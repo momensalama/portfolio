@@ -1,19 +1,20 @@
 ---
-title: "Action menus in a bilingual interface"
+title: "Accessible action menus in Arabic and English"
 publishedAt: "2026-12-06"
-summary: "What to check when a shared action menu needs to work in both Arabic and English."
+updatedAt: "2026-12-07"
+summary: "How to check alignment, portal direction, and keyboard focus in a shared action menu."
 ---
 
-At Naseh, one part of the design-system work was standardizing 28 action menus across Arabic and English interfaces. A row menu in a document list is a good example of why direction belongs in the shared component. Every caller needs the same rules for alignment, keyboard focus, and dismissal.
+While standardizing action menus at Naseh, I kept coming back to the menu at the end of a document row. The row changes direction between Arabic and English, but opening and closing the menu should feel familiar in both. Keeping alignment, keyboard focus, and dismissal in the shared component gives each row the same behavior.
 
 ## Align to the reading direction
 
-An action trigger can sit at the end of a row in both languages. In English that usually means the right side. In Arabic it means the left. CSS logical properties such as `margin-inline-start` and `padding-inline` express those relationships directly. Set the language and `dir` for the interface, and let the browser resolve the corresponding edges.
+In a horizontal row, inline end is on the right in English and on the left in Arabic. CSS logical properties such as `margin-inline-start` and `padding-inline` let the layout follow that direction. Set `lang` for the language and `dir` for the reading direction.
 
-If your menu renders through a portal, check the menu content itself. A portal mounted outside a locally scoped `dir="rtl"` container will inherit direction from its own ancestors.
+If the menu renders through a portal, check the direction of the menu content as well as the trigger. A portal mounted outside a locally scoped `dir="rtl"` container inherits direction from its own ancestors. An Arabic menu trigger can sit on the left while the menu content still lays out left to right.
 
 ## Test the whole interaction
 
-Open the menu with the keyboard and confirm where focus lands. Move through the actions, dismiss the menu with Escape, and check that focus returns to the trigger. Repeat in both languages with a long label and a row near the viewport edge. Those cases catch placement and focus bugs that a screenshot of the open menu can miss.
+Focus the trigger and open the menu with Enter or Space. Once it opens, check that focus lands on the first item, move with the arrow keys, then press Escape and check that focus returns to the trigger. Run the same sequence in both languages with a long label and a row near the viewport edge. That covers placement and focus in one pass.
 
 For the CSS and keyboard details, see [MDN’s guide to logical properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values) and the [WAI menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).

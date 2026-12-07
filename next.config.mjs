@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const isStaticExport = process.env.PORTFOLIO_STATIC_EXPORT === "1";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -10,8 +11,11 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
-  async headers() {
-    return [
+  ...(isStaticExport ? {
+    output: "export",
+    images: { unoptimized: true },
+  } : {
+    headers: async () => [
       {
         source: "/:path*",
         headers: [
@@ -33,8 +37,8 @@ const nextConfig = {
           },
         ],
       },
-    ];
-  },
+    ],
+  }),
 };
 
 // withContentCollections must be the outermost plugin

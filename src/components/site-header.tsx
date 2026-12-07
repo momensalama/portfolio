@@ -31,7 +31,7 @@ export function SiteHeader() {
         </Link>
         <Link
           href="/blog"
-          aria-current={isWriting ? "page" : undefined}
+          aria-current={pathname === "/blog" ? "page" : undefined}
           className={cn(
             "transition-colors hover:text-foreground",
             isWriting ? "text-foreground" : "text-muted-foreground"

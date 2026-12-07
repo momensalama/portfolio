@@ -6,11 +6,14 @@ import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
 import { mdxComponents } from "@/mdx-components";
 import Link from "next/link";
-import { getSortedPosts, postSlug } from "@/lib/posts";
+import { getSortedPosts, postSlug, postStaticParams } from "@/lib/posts";
 import { SOCIAL_IMAGE_SIZE, createPageMetadata } from "@/lib/site-metadata";
+import { articleAuthor, serializeStructuredData } from "@/lib/site-structured-data";
 
-export async function generateStaticParams() {
-  return allPosts.map((post) => ({ slug: postSlug(post) }));
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return postStaticParams();
 }
 
 export async function generateMetadata({
@@ -30,8 +33,12 @@ export async function generateMetadata({
     path,
     image: post.image
       ? { url: post.image, alt: post.title }
-      : { url: `${path}/opengraph-image`, alt: post.title, ...SOCIAL_IMAGE_SIZE },
-    article: { publishedTime: post.publishedAt, modifiedTime: post.updatedAt },
+      : { url: `${path}/opengraph-image.png`, alt: post.title, ...SOCIAL_IMAGE_SIZE },
+    article: {
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authorUrl: articleAuthor(post.author).url,
+    },
   });
 }
 
@@ -53,28 +60,25 @@ export default async function BlogPost({
   const olderPost =
     currentIndex < sortedPosts.length - 1 ? sortedPosts[currentIndex + 1] : null;
 
-  const jsonLd = JSON.stringify({
+  const author = articleAuthor(post.author);
+  const url = new URL(`/blog/${slug}`, DATA.url).href;
+  const jsonLd = serializeStructuredData({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     datePublished: post.publishedAt,
-    dateModified: post.updatedAt ?? post.publishedAt,
+    dateModified: post.updatedAt,
     description: post.summary,
-    image: new URL(post.image ?? `/blog/${slug}/opengraph-image`, DATA.url).href,
-    url: new URL(`/blog/${slug}`, DATA.url).href,
-    author: {
-      "@type": "Person",
-      "@id": new URL("/#momen", DATA.url).href,
-      name: DATA.name,
-      url: DATA.url,
-    },
-  }).replace(/</g, "\\u003c");
+    image: new URL(post.image ?? `/blog/${slug}/opengraph-image.png`, DATA.url).href,
+    url,
+    mainEntityOfPage: url,
+    author,
+  });
 
   return (
     <article className="writing-article">
       <script
         type="application/ld+json"
-        suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
 
@@ -83,8 +87,11 @@ export default async function BlogPost({
         <h1>{post.title}</h1>
         <p>{post.summary}</p>
         <p className="article-byline">
-          <Link href="/">{DATA.name}</Link>
+          {author.url ? <Link href="/">{author.name}</Link> : <span>{author.name}</span>}
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+          {post.updatedAt && post.updatedAt !== post.publishedAt && (
+            <span>Updated <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>
+          )}
         </p>
       </header>
 

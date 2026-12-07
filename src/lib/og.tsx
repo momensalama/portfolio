@@ -1,42 +1,30 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { DATA } from "@/data/resume";
 import { SOCIAL_IMAGE_SIZE } from "@/lib/site-metadata";
 
-export const OG_SIZE = SOCIAL_IMAGE_SIZE;
-export const OG_CONTENT_TYPE = "image/png";
+const assets = join(process.cwd(), "public");
 
-async function loadAsset(url: URL) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not load social image asset: ${response.status}`);
-  return response.arrayBuffer();
+async function loadFont(filename: string) {
+  const font = await readFile(join(assets, "fonts", filename));
+  return new Uint8Array(font).buffer;
 }
 
 async function loadFonts() {
-  try {
-    const [body, display] = await Promise.all([
-      loadAsset(new URL("../../public/fonts/CabinetGrotesk-Medium.ttf", import.meta.url)),
-      loadAsset(new URL("../../public/fonts/ClashDisplay-Semibold.ttf", import.meta.url)),
-    ]);
-    return [
-      { name: "Cabinet Grotesk", data: body, weight: 400 as const, style: "normal" as const },
-      { name: "Clash Display", data: display, weight: 600 as const, style: "normal" as const },
-    ];
-  } catch (error) {
-    console.error("Social image font loading failed:", error);
-    return undefined;
-  }
+  const [body, display] = await Promise.all([
+    loadFont("CabinetGrotesk-Medium.ttf"),
+    loadFont("ClashDisplay-Semibold.ttf"),
+  ]);
+  return [
+    { name: "Cabinet Grotesk", data: body, weight: 400 as const, style: "normal" as const },
+    { name: "Clash Display", data: display, weight: 600 as const, style: "normal" as const },
+  ];
 }
 
 async function loadPortrait() {
-  try {
-    const image = new Uint8Array(
-      await loadAsset(new URL("../../public/images/og-portrait.jpg", import.meta.url))
-    );
-    return `data:image/jpeg;base64,${btoa(String.fromCharCode(...image))}`;
-  } catch (error) {
-    console.error("Social image portrait loading failed:", error);
-    return undefined;
-  }
+  const image = await readFile(join(assets, "images", "og-portrait.jpg"));
+  return `data:image/jpeg;base64,${image.toString("base64")}`;
 }
 
 export async function renderOgImage({
@@ -69,10 +57,10 @@ export async function renderOgImage({
           padding: "66px 74px",
           backgroundColor: "#20352d",
           color: "#f7f4e8",
-          fontFamily: fonts ? "Cabinet Grotesk" : undefined,
+          fontFamily: "Cabinet Grotesk",
         }}
       >
-        <div style={{ display: "flex", color: "#e3e8ac", fontSize: 30 }}>
+        <div style={{ display: "flex", color: "#e3e8ac", fontSize: 36 }}>
           {label}
         </div>
 
@@ -87,7 +75,7 @@ export async function renderOgImage({
             <div
               style={{
                 display: "flex",
-                fontFamily: fonts ? "Clash Display" : undefined,
+                fontFamily: "Clash Display",
                 fontWeight: 600,
                 fontSize: title.length > 60 ? 58 : title.length > 30 ? 74 : 96,
                 lineHeight: 1.02,
@@ -146,6 +134,6 @@ export async function renderOgImage({
         </div>
       </div>
     ),
-    { ...OG_SIZE, fonts }
+    { ...SOCIAL_IMAGE_SIZE, fonts }
   );
 }

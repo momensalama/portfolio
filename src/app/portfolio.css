@@ -77,6 +77,24 @@
   color: var(--hero-muted);
 }
 
+.hero-availability {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-block-start: 0.9rem;
+  color: var(--hero-muted);
+  font-size: 0.875rem;
+}
+
+.hero-availability::before {
+  flex: none;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--hero-action);
+  content: "";
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -268,6 +286,12 @@
   font-size: 0.875rem;
 }
 
+.experience-context {
+  max-inline-size: 62ch;
+  margin-block-end: 1rem;
+  color: var(--muted-foreground);
+}
+
 .experience-feature {
   margin-block-end: 1.15rem;
   padding: clamp(0.85rem, 2.25vw, 1.25rem);
@@ -297,6 +321,43 @@
 
 .experience-highlights li::marker {
   color: var(--accent);
+}
+
+.latest-writing-list {
+  border-block-start: 1px solid var(--border);
+}
+
+.latest-writing-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
+  padding-block: 0.65rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.latest-writing-list h3 {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--portfolio-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+}
+
+.latest-writing-list time {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.latest-writing-list a,
+.latest-writing-more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.latest-writing-more {
+  margin-block-start: 0.4rem;
 }
 
 .profile-details {

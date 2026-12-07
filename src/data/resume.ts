@@ -9,40 +9,40 @@ type Project = {
 
 const projects: Project[] = [
   {
-    title: "The Wild Oasis",
-    href: "https://fullstack-next-js-v14.vercel.app",
-    source: "https://github.com/momensalama/Next.js-full-stack-hotel-system",
-    description:
-      "The customer-facing booking site for a small boutique hotel. Guests browse cabins, sign in, and complete a reservation on any device.",
-    image: {
-      src: "/images/projects/wild-oasis.webp",
-      alt: "The Wild Oasis booking homepage with a cabin by the water",
-    },
-    technologies: ["Next.js", "TypeScript", "Supabase", "Auth.js", "Tailwind CSS"],
-  },
-  {
     title: "AI Journal",
     href: "https://fullstack-nextjs-journal-ai-app.vercel.app",
     source: "https://github.com/momensalama/fullstack-nextjs-journal-ai-app",
     description:
-      "A Next.js journaling app built from a course starter, with autosave, AI-generated summaries and sentiment, and search across past entries.",
+      "A journaling app with autosave, AI-powered sentiment analysis, and semantic search across past entries. I extended a course project with Groq for analysis and Gemini embeddings for search.",
     image: {
       src: "/images/projects/ai-journal.webp",
-      alt: "AI Journal with a question field and cards showing summaries of past entries",
+      alt: "Journal dashboard with a question field and summaries of past entries",
     },
-    technologies: ["Next.js", "TypeScript", "Prisma", "Neon", "Groq", "Gemini"],
+    technologies: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Groq", "Gemini"],
   },
   {
     title: "Issue Tracker",
     href: "https://next-js-v15-fundamentals.vercel.app",
     source: "https://github.com/momensalama/Next.js-full-stack-app",
     description:
-      "An issue management app adapted from Next.js Fundamentals, with dashboard tests for populated and empty states and CI checks in GitHub Actions.",
+      "An app for managing issues by status and priority. I added automated dashboard tests and GitHub Actions CI to the original course project.",
     image: {
       src: "/images/projects/issue-tracker.webp",
-      alt: "Mode issue tracker homepage",
+      alt: "Mode issue tracker landing page",
     },
     technologies: ["Next.js", "TypeScript", "Drizzle", "PostgreSQL", "Vitest"],
+  },
+  {
+    title: "The Wild Oasis",
+    href: "https://fullstack-next-js-v14.vercel.app",
+    source: "https://github.com/momensalama/Next.js-full-stack-hotel-system",
+    description:
+      "A cabin booking demo with sign-in, availability checks, and reservation management. I adapted it from a course project and improved cabin image sizing and error handling.",
+    image: {
+      src: "/images/projects/wild-oasis.webp",
+      alt: "The Wild Oasis booking homepage with a cabin by the water",
+    },
+    technologies: ["Next.js", "TypeScript", "Supabase", "Auth.js", "Tailwind CSS"],
   },
 ];
 
@@ -54,10 +54,13 @@ export const DATA = {
   location: "Cairo, Egypt",
   locationLink: "https://www.google.com/maps/place/Cairo,+Egypt",
   available: true,
+  availabilityLabel: "Open to frontend roles",
+  availabilityDescription:
+    "I’m open to frontend engineering roles, including remote work, and select freelance projects.",
   description:
-    "Momen Salama is a frontend engineer in Cairo working with React, TypeScript, accessible design systems, and end-to-end testing.",
+    "Momen Salama is a frontend engineer in Cairo, Egypt, with experience building accessible interfaces, design systems, and real-time document editing tools.",
   summary:
-    "I love building for the web. I’m especially interested in accessibility and the small details that make a site easier to use.",
+    "I care about what we build, why we build it, and how people experience it. I enjoy building web products that make complex things easier.",
 
   avatarUrl: "/images/momen-salama-portrait.webp",
   cvUrl: "/Momen-Salama-Frontend.pdf",
@@ -74,8 +77,14 @@ export const DATA = {
 
   skills: [
     { group: "Languages", items: ["TypeScript", "JavaScript", "HTML", "CSS"] },
-    { group: "UI", items: ["React", "Next.js", "Vue.js", "Tailwind CSS"] },
-    { group: "Engineering", items: ["Design systems", "Web accessibility", "Vitest", "Playwright", "GitHub Actions", "Docker", "Git"] },
+    { group: "Frontend", items: ["React", "Next.js", "Vue.js", "Tailwind CSS"] },
+    {
+      group: "Web engineering",
+      items: ["Accessibility", "Design systems", "Responsive design", "Internationalization (i18n)", "RTL layouts"],
+    },
+    { group: "APIs and data", items: ["REST APIs", "Node.js", "PostgreSQL"] },
+    { group: "Testing", items: ["Vitest", "Playwright"] },
+    { group: "Developer tools", items: ["Git", "Docker", "GitHub Actions"] },
   ],
 
   work: [
@@ -86,17 +95,19 @@ export const DATA = {
       title: "Frontend Engineer",
       start: "Apr 2026",
       end: "Nov 2026",
+      context: "A legal tech platform for teams to manage, review, and collaborate on documents.",
       feature: {
         title: "Real-time document editing",
         description:
-          "Built live co-editing for contracts and policies with shared cursors and comments. Used Yjs, Hocuspocus, and PostgreSQL to sync and persist changes.",
+          "Developed co-editing for contracts and policies, including live cursors and comments. Used Yjs, Hocuspocus, and PostgreSQL to keep edits in sync and save changes.",
       },
       highlights: [
-        "Worked through who could edit or complete a review at each stage. Added integration tests for collaborative editing and Playwright coverage for contract uploads.",
-        "Improved the Arabic and English contract editor, including placeholders, recovery after offline edits, and right-to-left document exports.",
-        "Shipped a document review interface and built a REST endpoint powering six dashboard charts with access-controlled data.",
-        "Standardized 28 menus and removed 99 instances of duplicated accessibility code across bilingual interfaces.",
-        "Reduced CI test runtime by 27.9% with PGlite snapshots while preserving test isolation.",
+        "Improved Arabic and English editing with offline recovery and right-to-left document exports.",
+        "Shipped a document review interface and built a REST API endpoint that supplies six dashboard charts with access-controlled data.",
+        "Standardized 28 action menus across Arabic and English interfaces.",
+        "Eliminated 99 instances of manual accessibility wiring.",
+        "Added Playwright coverage for contract uploads and integration tests for collaborative editing.",
+        "Reduced CI test runtime by 27.9% (19m 19s to 13m 56s) by reusing PGlite snapshots while preserving test isolation. The timings are from comparable runs.",
       ],
     },
     {
@@ -107,19 +118,18 @@ export const DATA = {
       start: "Jul 2025",
       end: "Nov 2025",
       highlights: [
-        "Built an embeddable multi-brand widget used by four client websites and migrated 15+ components from JavaScript to TypeScript.",
-        "Wrote onboarding documentation that cut developer setup time from two weeks to one.",
+        "Built an embeddable widget that supported different branding across four client websites.",
+        "Migrated 15+ components from JavaScript to TypeScript and wrote onboarding docs that cut developer setup time from two weeks to one.",
       ],
     },
     {
       company: "Area99",
-      href: "https://area99.com",
       location: "Germany (Remote)",
       title: "Frontend Developer",
       start: "Sep 2024",
       end: "Mar 2025",
       highlights: [
-        "Refactored 10+ Vue.js components into reusable modules and improved validation and error handling across key workflows.",
+        "Refactored 10+ Vue.js components for reuse and improved validation and error handling in key workflows.",
       ],
     },
   ],
@@ -127,7 +137,7 @@ export const DATA = {
   education: [
     {
       school: "Helwan University",
-      href: "https://www.helwan.edu.eg",
+      href: "https://www.capu.edu.eg/?lang=en",
       degree: "B.Sc. in Computer Science and Statistics",
       start: "2021",
       end: "2025",

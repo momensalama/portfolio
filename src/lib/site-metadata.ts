@@ -4,7 +4,13 @@ import { DATA } from "@/data/resume";
 export const SOCIAL_IMAGE_SIZE = { width: 1200, height: 630 };
 export const HOME_TITLE = `${DATA.name} | ${DATA.role}`;
 export const WRITING_TITLE = "Writing";
-export const WRITING_DESCRIPTION = "Notes on frontend engineering, accessibility, and testing product interfaces.";
+export const WRITING_DESCRIPTION =
+  "Notes on web accessibility, frontend architecture, and what I’ve learned building products.";
+export const WRITING_IMAGE = {
+  url: "/blog/opengraph-image.png",
+  alt: `Writing by ${DATA.name}`,
+  ...SOCIAL_IMAGE_SIZE,
+};
 
 export function createPageMetadata({
   title,
@@ -17,28 +23,37 @@ export function createPageMetadata({
   description: string;
   path: string;
   image: { url: string; alt: string; width?: number; height?: number };
-  article?: { publishedTime: string; modifiedTime?: string };
+  article?: { publishedTime: string; modifiedTime?: string; authorUrl?: string };
 }): Metadata {
   const socialTitle = typeof title === "string" ? `${title} | ${DATA.name}` : title.absolute;
+  const url = new URL(path, DATA.url).href;
+  const socialImage = { ...image, url: new URL(image.url, DATA.url).href };
 
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url },
     openGraph: {
       title: socialTitle,
       description,
-      url: path,
+      url,
       siteName: DATA.name,
       locale: "en_US",
-      images: [image],
-      ...(article ? { type: "article", ...article, authors: [DATA.url] } : { type: "website" }),
+      images: [socialImage],
+      ...(article
+        ? {
+            type: "article",
+            publishedTime: article.publishedTime,
+            modifiedTime: article.modifiedTime,
+            authors: article.authorUrl ? [article.authorUrl] : undefined,
+          }
+        : { type: "website" }),
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description,
-      images: [{ url: image.url, alt: image.alt }],
+      images: [socialImage],
     },
   };
 }
