@@ -11,7 +11,7 @@ export const metadata = createPageMetadata({
   title: { absolute: HOME_TITLE },
   description: DATA.description,
   path: "/",
-  image: { url: "/opengraph-image.png", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
+  image: { url: "/opengraph-image-v2.png", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
 });
 
 export default function Home() {

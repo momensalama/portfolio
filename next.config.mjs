@@ -15,6 +15,9 @@ const nextConfig = {
     output: "export",
     images: { unoptimized: true },
   } : {
+    redirects: async () => [
+      { source: "/opengraph-image.png", destination: "/opengraph-image-v2.png", statusCode: 301 },
+    ],
     headers: async () => [
       {
         source: "/:path*",
