@@ -1,20 +1,20 @@
 ---
 title: "How I Cut CI Test Time by 27.9% with PGlite Snapshots"
 publishedAt: "2026-12-08"
-summary: "Reusing a clean database snapshot saved 5 minutes and 23 seconds in a like-for-like CI comparison while keeping test databases isolated."
+summary: "I saved 5 minutes and 23 seconds in a similar CI run by reusing a PGlite snapshot. The test databases stayed separate."
 ---
 
-Our CI test job took **19m 19s**. After changing how we set up the test databases, a comparable run finished in **13m 56s**. That saved **5m 23s**, a **27.9%** reduction in elapsed time. The tests still ran against isolated databases.
+Our CI test job took **19m 19s**. I changed how we set up the test databases, and a similar run took **13m 56s**. That saved **5m 23s**, or **27.9%**. The tests still ran in separate databases.
 
 ## Reuse the starting point
 
-We used PGlite for tests that needed a PostgreSQL database. Isolation mattered because one test could write data that would change the outcome of another. The part I could reuse was the starting state of the database.
+We used PGlite for tests that needed a PostgreSQL database. If two tests share a database, data that one test writes can affect the other. Each test database needed to start clean, and the starting state was the same each time.
 
-I used a snapshot of that clean state to start separate PGlite instances. Each instance began with the same data and could make its own changes. That saved us from recreating the same baseline for every isolated database.
+I saved that starting state as a snapshot. Each new database got its own copy. The tests could write to one without changing the others. We could skip setting up the same data each time.
 
 ## Check that writes stay isolated
 
-Here’s a small example with a synthetic table. It loads the same snapshot twice, inserts a row into the first database, and checks that the second still has only its original row. PGlite exposes this through `dumpDataDir()` and `loadDataDir`. [PGlite API reference](https://pglite.dev/docs/api#dumpdatadir)
+Here’s a small example with a made-up table. Both databases start from the same snapshot. I add a row to the first one and check that the second still has just its original row. PGlite lets you do this with `dumpDataDir()` and `loadDataDir`. [PGlite API reference](https://pglite.dev/docs/api#dumpdatadir)
 
 ```js
 import assert from "node:assert/strict";
@@ -49,6 +49,6 @@ try {
 
 ## Measure elapsed time and runner time
 
-I also tried sharding the suite across several runners. It finished sooner and used more runner time in total. I went with snapshot reuse because it removed repeated setup work and gave us a faster test job with isolated databases.
+I also tried splitting the tests across several runners. That finished sooner and used more runner time in total. I kept the snapshot approach because it cut repeated setup work and let us keep the test databases separate.
 
-The next time I look at a slow test job, I’ll check how much time goes into preparing to run the tests. If many tests start from the same state, that setup is worth measuring on its own.
+The next time a test job is slow, I’ll check how much time it spends on setup before the tests run. When many tests start with the same data, I’d measure that step on its own.
