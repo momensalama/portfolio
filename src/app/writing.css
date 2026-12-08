@@ -147,3 +147,24 @@
   text-decoration-color: var(--border);
   text-underline-offset: 0.2em;
 }
+
+@media (width < 40rem) {
+  .article-heading {
+    padding-block-start: 1.125rem;
+  }
+
+  .article-heading h1 {
+    margin-block-start: 0.5rem;
+    overflow-wrap: break-word;
+    font-size: clamp(2.35rem, 1.5rem + 4vw, 2.85rem);
+    text-wrap: balance;
+  }
+
+  .article-back {
+    display: inline-flex;
+    min-block-size: 2rem;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
