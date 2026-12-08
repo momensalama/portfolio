@@ -120,7 +120,7 @@ export default function Home() {
                 alt={project.image.alt}
                 width={1440}
                 height={900}
-                sizes="(max-width: 56rem) calc(100vw - 2rem), (max-width: 77rem) 30vw, 360px"
+                sizes="(max-width: 56rem) 92vw, (max-width: 77rem) calc(45vw - 1.25rem), 34rem"
                 loading="lazy"
               />
               <h3 className="project-title">{project.title}</h3>
@@ -172,18 +172,6 @@ export default function Home() {
       )}
 
       <div className="portfolio-section profile-details">
-        <section aria-labelledby="education-title">
-          <h2 id="education-title" className="section-heading">Education</h2>
-          {DATA.education.map((school) => (
-            <div key={school.school}>
-              <a href={school.href} className="link">{school.school}</a>
-              <p className="portfolio-description">
-                {school.degree}, {school.start} to {school.end}
-              </p>
-            </div>
-          ))}
-        </section>
-
         <section aria-labelledby="skills-title">
           <h2 id="skills-title" className="section-heading">Skills and tools</h2>
           <dl className="skills-list">
@@ -194,6 +182,18 @@ export default function Home() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section aria-labelledby="education-title">
+          <h2 id="education-title" className="section-heading">Education</h2>
+          {DATA.education.map((school) => (
+            <div key={school.school}>
+              <a href={school.href} className="link">{school.school}</a>
+              <p className="portfolio-description">
+                {school.degree}, {school.start} to {school.end}
+              </p>
+            </div>
+          ))}
         </section>
       </div>
 

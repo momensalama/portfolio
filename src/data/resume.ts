@@ -27,8 +27,8 @@ const projects: Project[] = [
     description:
       "An app for managing issues by status and priority. I added automated dashboard tests and GitHub Actions CI to the original course project.",
     image: {
-      src: "/images/projects/issue-tracker.webp",
-      alt: "Mode issue tracker landing page",
+      src: "/images/projects/issue-tracker-dashboard.webp",
+      alt: "Issue Tracker dashboard showing sample issues with their statuses and priorities",
     },
     technologies: ["Next.js", "TypeScript", "Drizzle", "PostgreSQL", "Vitest"],
   },
@@ -90,13 +90,13 @@ export const DATA = {
           "Helped deliver collaborative editing for contracts and policies. Wrote automated tests for core workflows and coordinated stakeholder feedback.",
       },
       highlights: [
+        "Standardized 28 action menus across Arabic and English interfaces.",
+        "Standardized shared form fields and removed 99 instances of manual accessibility wiring.",
+        "Reduced CI test runtime by 27.9% (19m 19s to 13m 56s) by reusing PGlite snapshots while preserving test isolation. The timings are from comparable runs.",
         "Shipped a tabular document review interface, integrated backend services, and tested the workflow end to end.",
         "Built a REST endpoint and connected six dashboard charts to live data, with matter-level counts scoped to user access.",
         "Improved draft recovery and fixed right-to-left document export issues.",
-        "Standardized 28 action menus across Arabic and English interfaces.",
-        "Standardized shared form fields and removed 99 instances of manual accessibility wiring.",
         "Added Playwright end-to-end coverage for contract uploads.",
-        "Reduced CI test runtime by 27.9% (19m 19s to 13m 56s) by reusing PGlite snapshots while preserving test isolation. The timings are from comparable runs.",
       ],
     },
     {
