@@ -1,0 +1,54 @@
+---
+title: "How I Cut CI Test Time by 27.9% with PGlite Snapshots"
+publishedAt: "2026-12-08"
+summary: "Reusing a clean database snapshot saved 5 minutes and 23 seconds in a like-for-like CI comparison while keeping test databases isolated."
+---
+
+Our CI test job took **19m 19s**. After changing how we set up the test databases, a comparable run finished in **13m 56s**. That saved **5m 23s**, a **27.9%** reduction in elapsed time. The tests still ran against isolated databases.
+
+## Reuse the starting point
+
+We used PGlite for tests that needed a PostgreSQL database. Isolation mattered because one test could write data that would change the outcome of another. The part I could reuse was the starting state of the database.
+
+I used a snapshot of that clean state to start separate PGlite instances. Each instance began with the same data and could make its own changes. That saved us from recreating the same baseline for every isolated database.
+
+## Check that writes stay isolated
+
+Here’s a small example with a synthetic table. It loads the same snapshot twice, inserts a row into the first database, and checks that the second still has only its original row. PGlite exposes this through `dumpDataDir()` and `loadDataDir`. [PGlite API reference](https://pglite.dev/docs/api#dumpdatadir)
+
+```js
+import assert from "node:assert/strict";
+import { PGlite } from "@electric-sql/pglite";
+
+const baseline = await PGlite.create();
+await baseline.exec(`
+  CREATE TABLE notes (label TEXT NOT NULL);
+  INSERT INTO notes (label) VALUES ('baseline');
+`);
+const snapshot = await baseline.dumpDataDir();
+await baseline.close();
+
+const first = await PGlite.create({ loadDataDir: snapshot });
+const second = await PGlite.create({ loadDataDir: snapshot });
+
+try {
+  await first.query("INSERT INTO notes (label) VALUES ($1)", ["only in first"]);
+
+  const firstResult = await first.query("SELECT label FROM notes ORDER BY label");
+  const secondResult = await second.query("SELECT label FROM notes ORDER BY label");
+
+  assert.deepEqual(firstResult.rows, [
+    { label: "baseline" },
+    { label: "only in first" },
+  ]);
+  assert.deepEqual(secondResult.rows, [{ label: "baseline" }]);
+} finally {
+  await Promise.all([first.close(), second.close()]);
+}
+```
+
+## Measure elapsed time and runner time
+
+I also tried sharding the suite across several runners. It finished sooner and used more runner time in total. I went with snapshot reuse because it removed repeated setup work and gave us a faster test job with isolated databases.
+
+The next time I look at a slow test job, I’ll check how much time goes into preparing to run the tests. If many tests start from the same state, that setup is worth measuring on its own.
