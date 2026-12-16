@@ -7,10 +7,9 @@ export const WRITING_TITLE = "Writing";
 export const WRITING_DESCRIPTION =
   "I write about making interfaces easier to use and tests faster to run.";
 
-// Use a fresh URL for the portrait cards so sharing services can fetch the new artwork.
+// Use a distinct file path for the profile so shared links fetch the new portrait.
 export function socialImagePath(path: string) {
-  const file = path === "/" ? "/opengraph-image-v2.png" : `${path}/opengraph-image.png`;
-  return `${file}?v=fullstack`;
+  return path === "/" ? "/momen-salama-full-stack.png" : `${path}/opengraph-image.png?v=fullstack`;
 }
 
 export const WRITING_IMAGE = {
@@ -35,6 +34,7 @@ export function createPageMetadata({
   const socialTitle = typeof title === "string" ? `${title} | ${DATA.name}` : title.absolute;
   const url = new URL(path, DATA.url).href;
   const socialImage = { ...image, url: new URL(image.url, DATA.url).href };
+  const png = new URL(socialImage.url).pathname.endsWith(".png");
 
   return {
     title,
@@ -46,7 +46,11 @@ export function createPageMetadata({
       url,
       siteName: DATA.name,
       locale: "en_US",
-      images: [socialImage],
+      images: [{
+        ...socialImage,
+        secureUrl: socialImage.url.startsWith("https:") ? socialImage.url : undefined,
+        type: png ? "image/png" : undefined,
+      }],
       ...(article
         ? {
             type: "article",
@@ -58,9 +62,10 @@ export function createPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      creator: "@momen_salamaa",
       title: socialTitle,
       description,
-      images: [socialImage],
+      images: [{ url: socialImage.url, alt: image.alt }],
     },
   };
 }

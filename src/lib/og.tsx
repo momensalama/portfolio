@@ -27,21 +27,78 @@ async function loadPortrait() {
   return `data:image/jpeg;base64,${image.toString("base64")}`;
 }
 
+function Portrait({ portrait, photoSize }: { portrait: string; photoSize: number }) {
+  return (
+    <div style={{ display: "flex", padding: "0 12px 12px 0" }}>
+      <div
+        style={{
+          position: "absolute",
+          display: "flex",
+          left: 12,
+          top: 12,
+          width: photoSize,
+          height: photoSize,
+          border: "1px solid #e3e8ac",
+          borderRadius: 6,
+        }}
+      />
+      {/* ImageResponse renders the image bytes directly. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={portrait} alt="" width={photoSize} height={photoSize} style={{ borderRadius: 6 }} />
+    </div>
+  );
+}
+
+// Keep the name, role and portrait inside the center square for small link previews.
+export async function renderProfileImage() {
+  const [fonts, portrait] = await Promise.all([loadFonts(), loadPortrait()]);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "100%",
+          height: "100%",
+          backgroundColor: "#20352d",
+          color: "#f7f4e8",
+          fontFamily: "Cabinet Grotesk",
+        }}
+      >
+        <Portrait portrait={portrait} photoSize={340} />
+        <div
+          style={{
+            display: "flex",
+            marginTop: 24,
+            fontFamily: "Clash Display",
+            fontWeight: 600,
+            fontSize: 68,
+            letterSpacing: "-0.02em",
+          }}
+        >
+          {DATA.name}
+        </div>
+        <div style={{ display: "flex", color: "#e3e8ac", fontSize: 42 }}>{DATA.role}</div>
+      </div>
+    ),
+    { ...SOCIAL_IMAGE_SIZE, fonts }
+  );
+}
+
 export async function renderOgImage({
   title,
   description,
   label = DATA.name,
   meta = DATA.location,
-  profile = false,
 }: {
   title: string;
   description?: string;
   label?: string;
   meta?: string;
-  profile?: boolean;
 }) {
   const [fonts, portrait] = await Promise.all([loadFonts(), loadPortrait()]);
-  const photoSize = profile ? 356 : 256;
   const titleSize = title.length > 60 ? 50 : title.length > 30 ? 58 : 80;
 
   return new ImageResponse(
@@ -68,7 +125,7 @@ export async function renderOgImage({
             style={{
               display: "flex",
               flexDirection: "column",
-              width: profile ? 630 : 728,
+              width: 728,
             }}
           >
             <div
@@ -76,7 +133,7 @@ export async function renderOgImage({
                 display: "flex",
                 fontFamily: "Clash Display",
                 fontWeight: 600,
-                fontSize: profile ? 96 : titleSize,
+                fontSize: titleSize,
                 lineHeight: 1.02,
                 letterSpacing: "-0.012em",
               }}
@@ -97,23 +154,7 @@ export async function renderOgImage({
               </div>
             )}
           </div>
-          <div style={{ display: "flex", padding: "0 12px 12px 0" }}>
-            <div
-              style={{
-                position: "absolute",
-                display: "flex",
-                left: 12,
-                top: 12,
-                width: photoSize,
-                height: photoSize,
-                border: "1px solid #e3e8ac",
-                borderRadius: 6,
-              }}
-            />
-            {/* ImageResponse renders the image bytes directly. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portrait} alt="" width={photoSize} height={photoSize} style={{ borderRadius: 6 }} />
-          </div>
+          <Portrait portrait={portrait} photoSize={256} />
         </div>
 
         <div
@@ -127,7 +168,7 @@ export async function renderOgImage({
           }}
         >
           <span>{meta}</span>
-          {!profile && <span>{DATA.name}</span>}
+          <span>{DATA.name}</span>
         </div>
       </div>
     ),

@@ -18,7 +18,8 @@ const nextConfig = {
     redirects: async () => [
       { source: "/cv", destination: "/Momen-Salama-CV.pdf", permanent: false },
       { source: "/Momen-Salama-Frontend.pdf", destination: "/Momen-Salama-CV.pdf", permanent: false },
-      { source: "/opengraph-image.png", destination: "/opengraph-image-v2.png", statusCode: 301 },
+      { source: "/opengraph-image", destination: "/momen-salama-full-stack.png", permanent: false },
+      { source: "/opengraph-image.png", destination: "/momen-salama-full-stack.png", permanent: false },
     ],
     headers: async () => [
       {

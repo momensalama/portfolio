@@ -56,7 +56,7 @@ export const DATA = {
   availabilityDescription:
     "I’m open to remote full-stack and frontend roles, as well as select freelance projects.",
   description:
-    "Momen Salama is a full-stack engineer based in Cairo, Egypt, with a focus on frontend development. Explore his work with React, TypeScript, Node.js, and PostgreSQL.",
+    "Full-stack engineer based in Cairo, Egypt, with a focus on the frontend. Explore my projects, case studies, and writing.",
   headline: "I build complete features with a focus on the frontend.",
 
   avatarUrl: "/images/momen-studio.jpg",

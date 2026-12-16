@@ -17,6 +17,10 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000).
 
+## Sharing the portfolio
+
+The homepage and `/portfolio` show the same content. Share `/portfolio` when a messaging app has cached an old homepage preview. Both pages use the portrait and role from the profile. Keep the portrait centered in the social card so it fits a square crop.
+
 ## Update the CV
 
 Replace [the PDF](./public/Momen-Salama-CV.pdf) in place and keep its filename. **View CV** opens it directly in a new tab. The shareable link `/cv` and the previous `/Momen-Salama-Frontend.pdf` URL redirect to the same file. Update the website copy separately in [the profile](./src/data/resume.ts).

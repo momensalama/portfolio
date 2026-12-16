@@ -15,7 +15,7 @@ export const metadata = createPageMetadata({
   title: { absolute: HOME_TITLE },
   description: DATA.description,
   path: "/",
-  image: { url: socialImagePath("/"), alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
+  image: { url: socialImagePath("/"), alt: `Portrait of ${DATA.name}, ${DATA.role}`, ...SOCIAL_IMAGE_SIZE },
 });
 
 export default function Home() {

@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname === "/portfolio";
   // Native anchors scroll again even when the URL already has the target hash.
   const SectionLink = isHome ? "a" : Link;
   const home = isHome ? "" : "/";
