@@ -23,7 +23,7 @@ async function loadFonts() {
 }
 
 async function loadPortrait() {
-  const image = await readFile(join(assets, "images", "og-portrait.jpg"));
+  const image = await readFile(join(assets, DATA.avatarUrl));
   return `data:image/jpeg;base64,${image.toString("base64")}`;
 }
 
@@ -32,18 +32,17 @@ export async function renderOgImage({
   description,
   label = DATA.name,
   meta = DATA.location,
-  includePortrait = false,
+  profile = false,
 }: {
   title: string;
   description?: string;
   label?: string;
   meta?: string;
-  includePortrait?: boolean;
+  profile?: boolean;
 }) {
-  const [fonts, portrait] = await Promise.all([
-    loadFonts(),
-    includePortrait ? loadPortrait() : undefined,
-  ]);
+  const [fonts, portrait] = await Promise.all([loadFonts(), loadPortrait()]);
+  const photoSize = profile ? 356 : 256;
+  const titleSize = title.length > 60 ? 50 : title.length > 30 ? 58 : 80;
 
   return new ImageResponse(
     (
@@ -69,7 +68,7 @@ export async function renderOgImage({
             style={{
               display: "flex",
               flexDirection: "column",
-              maxWidth: portrait ? 662 : 1000,
+              width: profile ? 630 : 728,
             }}
           >
             <div
@@ -77,7 +76,7 @@ export async function renderOgImage({
                 display: "flex",
                 fontFamily: "Clash Display",
                 fontWeight: 600,
-                fontSize: title.length > 60 ? 58 : title.length > 30 ? 74 : 96,
+                fontSize: profile ? 96 : titleSize,
                 lineHeight: 1.02,
                 letterSpacing: "-0.012em",
               }}
@@ -88,10 +87,9 @@ export async function renderOgImage({
               <div
                 style={{
                   display: "flex",
-                  maxWidth: portrait ? 570 : 800,
                   marginTop: 20,
                   color: "#d1d8c9",
-                  fontSize: 31,
+                  fontSize: 30,
                   lineHeight: 1.28,
                 }}
               >
@@ -99,24 +97,23 @@ export async function renderOgImage({
               </div>
             )}
           </div>
-          {portrait && (
-            <div style={{ position: "relative", display: "flex", marginRight: 12 }}>
-              <div
-                style={{
-                  position: "absolute",
-                  display: "flex",
-                  left: 12,
-                  top: 12,
-                  width: 356,
-                  height: 356,
-                  border: "1px solid #e3e8ac",
-                }}
-              />
-              {/* ImageResponse renders the image bytes directly. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={portrait} alt="" width={356} height={356} />
-            </div>
-          )}
+          <div style={{ display: "flex", padding: "0 12px 12px 0" }}>
+            <div
+              style={{
+                position: "absolute",
+                display: "flex",
+                left: 12,
+                top: 12,
+                width: photoSize,
+                height: photoSize,
+                border: "1px solid #e3e8ac",
+                borderRadius: 6,
+              }}
+            />
+            {/* ImageResponse renders the image bytes directly. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={portrait} alt="" width={photoSize} height={photoSize} style={{ borderRadius: 6 }} />
+          </div>
         </div>
 
         <div
@@ -130,7 +127,7 @@ export async function renderOgImage({
           }}
         >
           <span>{meta}</span>
-          {!includePortrait && <span>{DATA.name}</span>}
+          {!profile && <span>{DATA.name}</span>}
         </div>
       </div>
     ),

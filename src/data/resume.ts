@@ -1,8 +1,12 @@
+// The middle fragment is emphasized on the site.
+type Highlight = [text: string] | [before: string, result: string, after: string];
+
 type Project = {
   title: string;
   href: string;
   source: string;
   description: string;
+  contributions: string[];
   technologies: string[];
   image: { src: string; alt: string };
 };
@@ -12,8 +16,11 @@ const projects: Project[] = [
     title: "Daybook",
     href: "https://daybook.momensalama712.workers.dev",
     source: "https://github.com/momensalama/daybook",
-    description:
-      "Extended Scott Moss’s Next.js journaling course project with background AI reflections, retry states, and cited answers from the signed-in user’s entries.",
+    description: "A journal for tracking moods and asking questions about past entries.",
+    contributions: [
+      "Built a responsive editor that saves as you type while AI reflections run in the background.",
+      "Linked answers to the entries they draw on so you can check the original wording.",
+    ],
     image: {
       src: "/images/projects/daybook.webp",
       alt: "Daybook landing page with a sample journal entry and AI reflection",
@@ -24,8 +31,11 @@ const projects: Project[] = [
     title: "Issue Tracker",
     href: "https://next-js-v15-fundamentals.vercel.app",
     source: "https://github.com/momensalama/Next.js-full-stack-app",
-    description:
-      "An app for managing issues by status and priority. I added automated dashboard tests and GitHub Actions CI to the original course project.",
+    description: "A dashboard for tracking tasks, priorities, and progress.",
+    contributions: [
+      "Added Vitest coverage for empty and populated dashboards in the Next.js Fundamentals app.",
+      "Set up GitHub Actions to run lint, tests, and a production build on pull requests.",
+    ],
     image: {
       src: "/images/projects/issue-tracker-dashboard.webp",
       alt: "Issue Tracker dashboard showing sample issues with their statuses and priorities",
@@ -37,21 +47,20 @@ const projects: Project[] = [
 export const DATA = {
   name: "Momen Salama",
   initials: "MS",
-  role: "Frontend Engineer",
+  role: "Full-stack Engineer",
   url: "https://momensalama.pages.dev",
   location: "Cairo, Egypt",
   locationLink: "https://www.google.com/maps/place/Cairo,+Egypt",
   available: true,
-  availabilityLabel: "Open to frontend roles",
+  availabilityLabel: "Open to full-stack and frontend roles",
   availabilityDescription:
-    "I’m open to frontend engineering roles, including remote work, and select freelance projects.",
+    "I’m open to remote full-stack and frontend roles, as well as select freelance projects.",
   description:
-    "Momen Salama is a frontend engineer in Cairo, Egypt, with experience building accessible interfaces, design systems, and real-time document editing tools.",
-  summary:
-    "I care about what we build, why we build it, and how people experience it. I enjoy building web products that make complex things easier.",
+    "Momen Salama is a full-stack engineer based in Cairo, Egypt, with a focus on frontend development. Explore his work with React, TypeScript, Node.js, and PostgreSQL.",
+  headline: "I build complete features with a focus on the frontend.",
 
-  avatarUrl: "/images/momen-salama-portrait.webp",
-  cvUrl: "/Momen-Salama-Frontend.pdf",
+  avatarUrl: "/images/momen-studio.jpg",
+  cvUrl: "/Momen-Salama-CV.pdf",
 
   contact: {
     email: "momensalamawork@gmail.com",
@@ -64,15 +73,10 @@ export const DATA = {
   },
 
   skills: [
-    { group: "Languages", items: ["TypeScript", "JavaScript", "HTML", "CSS"] },
-    { group: "Frontend", items: ["React", "Next.js", "Vue.js", "Tailwind CSS"] },
-    {
-      group: "Web engineering",
-      items: ["Accessibility", "Design systems", "Responsive design", "Internationalization (i18n)", "RTL layouts"],
-    },
-    { group: "APIs and data", items: ["REST APIs", "Node.js", "PostgreSQL"] },
-    { group: "Testing", items: ["Vitest", "Playwright"] },
-    { group: "Developer tools", items: ["Git", "GitHub Actions"] },
+    { group: "Frontend", items: ["TypeScript", "JavaScript", "React", "Next.js", "Vue.js", "HTML", "CSS", "Tailwind CSS"] },
+    { group: "Backend and data", items: ["Node.js", "REST APIs", "PostgreSQL"] },
+    { group: "Interface design", items: ["Accessibility", "Design systems", "Responsive design", "RTL layouts"] },
+    { group: "Testing and delivery", items: ["Playwright", "Vitest", "Git", "GitHub Actions"] },
   ],
 
   work: [
@@ -83,20 +87,16 @@ export const DATA = {
       title: "Frontend Engineer",
       start: "Apr 2026",
       end: "Nov 2026",
-      context: "A legal tech platform for teams to manage, review, and collaborate on documents.",
-      feature: {
-        title: "Real-time document editing",
-        description:
-          "Helped deliver collaborative editing for contracts and policies. Wrote automated tests for core workflows and coordinated stakeholder feedback.",
-      },
       highlights: [
-        "Standardized 28 action menus across Arabic and English interfaces.",
-        "Standardized shared form fields and removed 99 instances of manual accessibility wiring.",
-        "Reduced CI test runtime by 27.9% (19m 19s to 13m 56s) by reusing PGlite snapshots while preserving test isolation. The timings are from comparable runs.",
-        "Shipped a tabular document review interface, integrated backend services, and tested the workflow end to end.",
-        "Built a REST endpoint and connected six dashboard charts to live data, with matter-level counts scoped to user access.",
-        "Improved draft recovery and fixed right-to-left document export issues.",
-        "Added Playwright end-to-end coverage for contract uploads.",
+        ["Helped build a collaborative editor for contracts and policies with live cursors, comments, and AI-assisted writing. We used Yjs, Hocuspocus, and PostgreSQL to sync and store edits."],
+        ["Built ", "one REST endpoint for six dashboard charts", ", applying each viewer’s access rules to the totals."],
+        ["Standardized ", "28 action menus", " across Arabic and English interfaces, including keyboard navigation and right-to-left layouts."],
+        ["Cut CI test time by ", "27.9%", " (19m 19s to 13m 56s) in comparable runs by reusing PGlite snapshots while keeping test databases isolated."],
+        ["Shipped a document review table and wrote Playwright tests for contract uploads and editing."],
+      ] satisfies Highlight[],
+      articles: [
+        { slug: "action-menus-in-rtl", label: "Accessible menus in Arabic and English" },
+        { slug: "faster-ci-with-pglite-snapshots", label: "Faster CI with PGlite" },
       ],
     },
     {
@@ -107,9 +107,9 @@ export const DATA = {
       start: "Jul 2025",
       end: "Nov 2025",
       highlights: [
-        "Built an embeddable widget that supported different branding across four client websites.",
-        "Migrated 15+ components from JavaScript to TypeScript and wrote onboarding docs that cut developer setup time from two weeks to one.",
-      ],
+        ["Built an embeddable widget with custom branding for ", "four client websites", "."],
+        ["Migrated 15+ components from JavaScript to TypeScript and wrote onboarding docs that cut developer setup time ", "from two weeks to one", "."],
+      ] satisfies Highlight[],
     },
     {
       company: "Area99",
@@ -118,8 +118,8 @@ export const DATA = {
       start: "Sep 2024",
       end: "Mar 2025",
       highlights: [
-        "Refactored 10+ Vue.js components for reuse and improved validation and error handling in key workflows.",
-      ],
+        ["Refactored 10+ Vue.js components for reuse and improved validation and error handling in key workflows."],
+      ] satisfies Highlight[],
     },
   ],
 

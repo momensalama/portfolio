@@ -6,8 +6,9 @@ import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
 import { mdxComponents } from "@/mdx-components";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { getSortedPosts, postSlug, postStaticParams } from "@/lib/posts";
-import { SOCIAL_IMAGE_SIZE, createPageMetadata } from "@/lib/site-metadata";
+import { SOCIAL_IMAGE_SIZE, createPageMetadata, socialImagePath } from "@/lib/site-metadata";
 import { articleAuthor, serializeStructuredData } from "@/lib/site-structured-data";
 
 export const dynamicParams = false;
@@ -33,7 +34,7 @@ export async function generateMetadata({
     path,
     image: post.image
       ? { url: post.image, alt: post.title }
-      : { url: `${path}/opengraph-image.png`, alt: post.title, ...SOCIAL_IMAGE_SIZE },
+      : { url: socialImagePath(path), alt: post.title, ...SOCIAL_IMAGE_SIZE },
     article: {
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
@@ -69,7 +70,7 @@ export default async function BlogPost({
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     description: post.summary,
-    image: new URL(post.image ?? `/blog/${slug}/opengraph-image.png`, DATA.url).href,
+    image: new URL(post.image ?? socialImagePath(`/blog/${slug}`), DATA.url).href,
     url,
     mainEntityOfPage: url,
     author,
@@ -83,7 +84,9 @@ export default async function BlogPost({
       />
 
       <header className="article-heading">
-        <Link href="/blog" className="link article-back">All writing</Link>
+        <Link href="/blog" className="inline-action article-back">
+          <ArrowLeft size={16} aria-hidden /> All writing
+        </Link>
         <h1>{post.title}</h1>
         <p>{post.summary}</p>
         <p className="article-byline">

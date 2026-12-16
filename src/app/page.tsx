@@ -1,9 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Download, FileText } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Github, MapPin } from "lucide-react";
+import { ProjectPreview } from "@/components/project-preview";
+import { FeaturedWork } from "@/components/featured-work";
+import { TechList } from "@/components/tech-list";
+import { CopyEmail } from "@/components/copy-email";
 import { DATA } from "@/data/resume";
 import { getSortedPosts, postSlug } from "@/lib/posts";
-import { SOCIAL_IMAGE_SIZE, createPageMetadata, HOME_TITLE } from "@/lib/site-metadata";
+import { SOCIAL_IMAGE_SIZE, createPageMetadata, HOME_TITLE, socialImagePath } from "@/lib/site-metadata";
 import { profileJsonLd } from "@/lib/site-structured-data";
 import { formatDate } from "@/lib/utils";
 
@@ -11,10 +15,11 @@ export const metadata = createPageMetadata({
   title: { absolute: HOME_TITLE },
   description: DATA.description,
   path: "/",
-  image: { url: "/opengraph-image-v2.png", alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
+  image: { url: socialImagePath("/"), alt: HOME_TITLE, ...SOCIAL_IMAGE_SIZE },
 });
 
 export default function Home() {
+  const github = DATA.contact.social.find((account) => account.name === "GitHub");
   const latestPosts = getSortedPosts().slice(0, 3);
 
   return (
@@ -25,45 +30,43 @@ export default function Home() {
       />
       <section className="portfolio-hero" aria-labelledby="intro-title">
         <div className="hero-copy enter">
-          <h1 id="intro-title">{DATA.name}</h1>
+          <p className="hero-name">{DATA.name}</p>
           <p className="hero-role">
-            {DATA.role} based in{" "}
-            <a href={DATA.locationLink}>{DATA.location}</a>
+            <strong>{DATA.role}</strong>
+            <a href={DATA.locationLink}><MapPin aria-hidden size={16} />{DATA.location}</a>
           </p>
-          <p className="hero-summary">{DATA.summary}</p>
-          {DATA.available && (
-            <p className="hero-availability">{DATA.availabilityLabel}</p>
-          )}
+          <h1 id="intro-title">{DATA.headline}</h1>
           <div className="hero-actions">
-            <a
-              href={DATA.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hero-action"
-              aria-label="View CV (PDF, opens in a new tab)"
-            >
-              <FileText aria-hidden size={17} />
-              View CV
+            <a href="#featured" className="hero-action">
+              View my work <ArrowDown aria-hidden size={17} />
             </a>
-            <a href={DATA.cvUrl} download className="hero-download">
-              <Download aria-hidden size={17} />
-              Download PDF
+            <a href={DATA.cvUrl} target="_blank" rel="noopener noreferrer"
+              aria-label="View CV (PDF, opens in a new tab)">
+              View CV <ArrowUpRight aria-hidden size={16} />
             </a>
+            {github && <a href={github.url}><Github aria-hidden size={17} />GitHub</a>}
           </div>
         </div>
 
-        <figure className="hero-portrait">
-          <Image
-            src={DATA.avatarUrl}
-            alt="Momen Salama smiling"
-            width={1142}
-            height={1280}
-            sizes="(max-width: 42rem) min(80vw, 28rem), (max-width: 77rem) min(calc(36vw - 1.75rem), 25.75rem), 25.75rem"
-            fetchPriority="high"
-            loading="eager"
-          />
+        <figure className="hero-profile">
+          <div className="hero-portrait">
+            <Image
+              src={DATA.avatarUrl}
+              alt="Momen Salama smiling"
+              width={900}
+              height={900}
+              sizes="(max-width: 45rem) min(80vw, 27rem), min(30vw, 22rem)"
+              fetchPriority="high"
+              loading="eager"
+            />
+          </div>
+          {DATA.available && (
+            <figcaption className="hero-availability">{DATA.availabilityLabel}</figcaption>
+          )}
         </figure>
       </section>
+
+      <FeaturedWork />
 
       <section
         className="portfolio-section"
@@ -83,25 +86,28 @@ export default function Home() {
                 </h3>
                 <p className="entry-role">{job.title}</p>
                 <p className="entry-meta">
-                  {job.start} to {job.end}<br />
+                  <span>{job.start} to {job.end}</span><br />
                   {job.location}
                 </p>
               </div>
               <div>
-                {"context" in job && (
-                  <p className="experience-context">{job.context}</p>
-                )}
-                {"feature" in job && (
-                  <div className="experience-feature">
-                    <h4>{job.feature.title}</h4>
-                    <p>{job.feature.description}</p>
-                  </div>
-                )}
                 <ul className="experience-highlights">
-                  {job.highlights.map((highlight) => (
-                    <li key={highlight}>{highlight}</li>
+                  {job.highlights.map(([text, result, rest]) => (
+                    <li key={text}>
+                      {text}{result && <strong>{result}</strong>}{rest}
+                    </li>
                   ))}
                 </ul>
+                {"articles" in job && (
+                  <nav className="related-links" aria-label={`Articles about my work at ${job.company}`}>
+                    <span><BookOpen size={16} aria-hidden />Related articles</span>
+                    {job.articles.map(({ slug, label }) => (
+                      <Link key={slug} href={`/blog/${slug}`} className="link">
+                        {label}<ArrowRight size={15} aria-hidden />
+                      </Link>
+                    ))}
+                  </nav>
+                )}
               </div>
             </li>
           ))}
@@ -114,26 +120,13 @@ export default function Home() {
         <div className="work-grid">
           {DATA.projects.map((project) => (
             <article key={project.title} className="project-card">
-              <Image
-                className="project-preview"
-                src={project.image.src}
-                alt={project.image.alt}
-                width={1440}
-                height={900}
-                sizes="(max-width: 56rem) 92vw, (max-width: 77rem) calc(45vw - 1.25rem), 34rem"
-                loading="lazy"
-              />
+              <ProjectPreview project={project} />
               <h3 className="project-title">{project.title}</h3>
               <p className="portfolio-description">{project.description}</p>
-              <ul
-                className="project-stack"
-                role="list"
-                aria-label={`Technologies used in ${project.title}`}
-              >
-                {project.technologies.map((technology) => (
-                  <li key={technology}>{technology}</li>
-                ))}
+              <ul className="project-contributions" aria-label={`My work on ${project.title}`}>
+                {project.contributions.map((item) => <li key={item}>{item}</li>)}
               </ul>
+              <TechList title={project.title} items={project.technologies} />
               <footer className="project-links">
                 <a href={project.href} className="link">
                   Live demo<span className="sr-only"> for {project.title}</span>
@@ -204,9 +197,7 @@ export default function Home() {
             <p>{DATA.availabilityDescription}</p>
           )}
         </div>
-        <a href={`mailto:${DATA.contact.email}`} className="link">
-          {DATA.contact.email}
-        </a>
+        <CopyEmail email={DATA.contact.email} />
       </section>
     </div>
   );

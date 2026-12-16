@@ -7,6 +7,6 @@ export function GET() {
   return renderOgImage({
     title: DATA.name,
     label: DATA.role,
-    includePortrait: true,
+    profile: true,
   });
 }

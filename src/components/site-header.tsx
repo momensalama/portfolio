@@ -2,45 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowDown } from "lucide-react";
 import { DATA } from "@/data/resume";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const isWriting = pathname === "/blog" || pathname.startsWith("/blog/");
+  // Native anchors scroll again even when the URL already has the target hash.
+  const SectionLink = isHome ? "a" : Link;
+  const home = isHome ? "" : "/";
 
   return (
-    <header className="site-header flex items-center justify-between gap-4 py-5 sm:py-6">
+    <header className="site-header">
       <Link
         href="/"
-        prefetch={isHome ? false : undefined}
+        onNavigate={(event) => {
+          if (!isHome) return;
+          event.preventDefault();
+          if (window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
+          window.scrollTo({ top: 0 });
+        }}
         aria-current={isHome ? "page" : undefined}
-        className="site-wordmark font-medium tracking-tight transition-colors hover:text-accent"
+        aria-label={`${DATA.initials}. ${DATA.name} home`}
+        className="site-wordmark"
       >
-        {DATA.name}
+        {DATA.initials}<span>.</span>
       </Link>
-
-      <nav aria-label="Main" className="flex items-center gap-2.5 text-sm sm:gap-6">
-        <Link href="/#experience" prefetch={false} className="text-muted-foreground transition-colors hover:text-foreground">
-          Experience
-        </Link>
-        <Link href="/#work" prefetch={false} className="text-muted-foreground transition-colors hover:text-foreground">
-          Work
-        </Link>
-        <Link
-          href="/blog"
-          aria-current={pathname === "/blog" ? "page" : undefined}
-          className={cn(
-            "transition-colors hover:text-foreground",
-            isWriting ? "text-foreground" : "text-muted-foreground"
-          )}
-        >
-          Writing
-        </Link>
-        <ThemeToggle />
+      <nav aria-label="Main">
+        <SectionLink href={`${home}#featured`}>Case studies</SectionLink>
+        <SectionLink href={`${home}#experience`}>Experience</SectionLink>
+        <SectionLink href={`${home}#work`}>Projects</SectionLink>
+        <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined}>Writing</Link>
       </nav>
+      <div className="header-actions">
+        <SectionLink href={`${home}#contact`}>
+          Get in touch <ArrowDown size={16} aria-hidden />
+        </SectionLink>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

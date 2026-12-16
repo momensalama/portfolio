@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:pages": "PORTFOLIO_STATIC_EXPORT=1 next build",
+    "test:export": "node --test tests/export.test.mjs",
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix"

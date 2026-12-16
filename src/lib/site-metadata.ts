@@ -5,9 +5,16 @@ export const SOCIAL_IMAGE_SIZE = { width: 1200, height: 630 };
 export const HOME_TITLE = `${DATA.name} | ${DATA.role}`;
 export const WRITING_TITLE = "Writing";
 export const WRITING_DESCRIPTION =
-  "Notes on web accessibility, frontend architecture, and what I’ve learned building products.";
+  "I write about making interfaces easier to use and tests faster to run.";
+
+// Use a fresh URL for the portrait cards so sharing services can fetch the new artwork.
+export function socialImagePath(path: string) {
+  const file = path === "/" ? "/opengraph-image-v2.png" : `${path}/opengraph-image.png`;
+  return `${file}?v=fullstack`;
+}
+
 export const WRITING_IMAGE = {
-  url: "/blog/opengraph-image.png",
+  url: socialImagePath("/blog"),
   alt: `Writing by ${DATA.name}`,
   ...SOCIAL_IMAGE_SIZE,
 };

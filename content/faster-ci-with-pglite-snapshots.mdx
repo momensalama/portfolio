@@ -1,7 +1,7 @@
 ---
-title: "How I Cut CI Test Time by 27.9% with PGlite Snapshots"
+title: "How I cut CI test time by 27.9%"
 publishedAt: "2026-12-08"
-summary: "I saved 5 minutes and 23 seconds in a similar CI run by reusing a PGlite snapshot. The test databases stayed separate."
+summary: "I used a PGlite snapshot to skip repeated setup while giving each test its own clean database."
 ---
 
 Our CI test job took **19m 19s**. I changed how we set up the test databases, and a similar run took **13m 56s**. That saved **5m 23s**, or **27.9%**. The tests still ran in separate databases.

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" fill="none">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".85" fill="#385549" opacity=".2"/>
+    </pattern>
+    <path id="pointer" d="M0 0 9 31 15 19 29 14Z" stroke="#fffef6" stroke-width="2.5" stroke-linejoin="round"/>
+  </defs>
+  <path fill="#d9e3d4" d="M0 0h560v260H0z"/>
+  <path fill="url(#grid)" d="M0 0h560v260H0z"/>
+  <g transform="translate(152 32) rotate(-5 128 112)">
+    <rect x="-16" y="14" width="260" height="260" rx="6" stroke="#8f9e8b" fill="#eff1df"/>
+    <rect width="266" height="272" rx="6" stroke="#899d8c" fill="#fffdf7"/>
+    <path d="M30 36h106" stroke="#284c41" stroke-width="12" stroke-linecap="round"/>
+    <path d="M26 62h212" stroke="#d6dace"/>
+    <path fill="#fff1a3" d="M63 77h111v19H63z"/>
+    <path fill="#cde5dd" d="M122 143h92v19h-92z"/>
+    <path d="M29 86h207M29 109h177M29 130h68M29 152h207M29 174h168M29 195h205M29 218h83" stroke="#737e76" stroke-width="5" stroke-linecap="round"/>
+    <path d="M174 74v25" stroke="#bd621e" stroke-width="2"/>
+    <path d="M122 140v24" stroke="#195842" stroke-width="2"/>
+  </g>
+  <g transform="translate(283 182)">
+    <use href="#pointer" fill="#235e4c"/>
+    <rect x="16" y="22" width="75" height="28" rx="6" fill="#235e4c"/>
+    <text x="53" y="41" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Momen</text>
+  </g>
+  <g transform="translate(366 92)">
+    <use href="#pointer" transform="scale(1 -1)" fill="#ac501e"/>
+    <rect x="16" y="-47" width="55" height="28" rx="6" fill="#ac501e"/>
+    <text x="43" y="-28" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Alya</text>
+  </g>
+  <g transform="translate(103 99) rotate(-8)">
+    <path d="M7 0H58Q65 0 65 7V38Q65 45 58 45H30L16 56V45H7Q0 45 0 38V7Q0 0 7 0" fill="#f4df86" stroke="#58634c" stroke-width="1.5"/>
+    <path d="M18 23h.1M32 23h.1M46 23h.1" stroke="#334b38" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -12,9 +12,12 @@
   --writing-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-.writing-intro,
+.writing-intro {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
 .article-heading {
-  padding-block: clamp(2.25rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3rem);
+  padding-block: clamp(0.5rem, 1.5vw, 1.25rem) clamp(1.5rem, 4vw, 3rem);
 }
 
 .writing-intro h1,
@@ -27,27 +30,39 @@
 }
 
 .writing-intro h1 {
-  font-size: clamp(4rem, 10vw, 8rem);
+  font-size: clamp(3.25rem, 7vw, 5rem);
+  letter-spacing: -0.045em;
 }
 
 .writing-intro p,
 .article-heading > p:not(.article-byline) {
-  max-width: 46ch;
   margin-block-start: 0.7rem;
   color: var(--muted-foreground);
+}
+
+.article-heading > p:not(.article-byline) {
+  max-width: 46ch;
   font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.writing-intro p {
+  max-width: 64ch;
+  text-wrap: balance;
+  line-height: 1.55;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
 }
 
 .writing-entry {
   display: grid;
   min-width: 0;
-  gap: 0.8rem;
+  gap: 0.65rem;
   padding-block: 1.5rem;
 }
 
 .writing-entry h2 {
   overflow-wrap: break-word;
-  font-size: clamp(2rem, 5vw, 3.35rem);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.1;
 }
 
 .writing-entry time {
@@ -56,7 +71,11 @@
 }
 
 .writing-entry p {
-  max-width: 51ch;
+  max-width: 70ch;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: balance;
 }
 
 .writing-list > li:not(.writing-feature),
@@ -76,10 +95,8 @@
 }
 
 .writing-feature .writing-entry {
-  gap: 1rem;
-  min-height: clamp(15rem, 28vw, 20rem);
-  align-content: center;
-  padding: clamp(1.25rem, 5vw, 3.5rem);
+  gap: 0.85rem;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
   border-radius: inherit;
 }
 
@@ -94,8 +111,8 @@
 }
 
 .writing-feature h2 {
-  max-width: 20ch;
-  font-size: clamp(2.25rem, 6vw, 4.8rem);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.08;
 }
 
 .writing-read {
@@ -149,10 +166,6 @@
 }
 
 @media (width < 40rem) {
-  .article-heading {
-    padding-block-start: 1.125rem;
-  }
-
   .article-heading h1 {
     margin-block-start: 0.5rem;
     overflow-wrap: break-word;
@@ -161,10 +174,6 @@
   }
 
   .article-back {
-    display: inline-flex;
-    min-block-size: 2rem;
-    align-items: center;
     font-size: 1rem;
-    font-weight: 500;
   }
 }
